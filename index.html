@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hat-1 Hazır Sandviç Üretim Hattı — Canlı Süreç ve Darboğaz Simülasyonu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Carbon effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --indicator-error: 2px solid var(--error);
+      --indicator-warning: 2px solid var(--warning);
+      --indicator-positive: 2px solid var(--positive);
+
+      /* Shared semantic & state tokens */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #8e6a00;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+      --focus: #0f62fe;
+      --primary-hover: color-mix(in srgb, var(--primary), var(--on-surface) 25%);
+      --surface-hover: #e8e8e8;
+
+      /* Simulation schematic tokens */
+      --belt-track: #393939;
+      --belt-rail: #525252;
+      --belt-chevron: #6f6f6f;
+      --machine-body: #e0e0e0;
+      --machine-dark: #262626;
+      --bread-crust: #b87a3d;
+      --bread-crumb: #f0d8a8;
+      --sauce-color: #d99b26;
+      --filling-deli: #c94a5a;
+      --filling-cheese: #e6b830;
+      --film-tint: rgb(15 98 254 / 0.12);
+      --film-stroke: #0f62fe;
+      --laser-beam: #da1e28;
+      --gas-tint: #005d5d;
+
+      /* Type scale (Focused Tool / Dashboard) */
+      --display-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem);
+      --headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.375rem);
+      --subhead-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header & Controls */
+    .masthead {
+      display: grid;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+    }
+
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .title-block {
+      max-width: 72ch;
+    }
+
+    .kicker-line {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.18;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .headline strong {
+      font-weight: 600;
+    }
+
+    .subtitle {
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    /* Scenario Mode Switcher (Baseline vs Improved) */
+    .scenario-bar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background-color: var(--surface-container);
+      border: var(--rule);
+    }
+    .mode-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 400;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      border-bottom: 2px solid transparent;
+    }
+    .mode-btn:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .mode-btn.is-active {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Simulation Control Strip */
+    .control-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 400;
+      font-size: 0.9375rem;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+    .btn-primary.is-paused {
+      background-color: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .btn-secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-ghost {
+      background-color: var(--background);
+      color: var(--on-surface);
+      border-color: var(--outline);
+      padding-right: var(--space-md);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+
+    .btn-warn {
+      background-color: var(--background);
+      color: var(--warning);
+      border-color: var(--warning);
+      padding-right: var(--space-md);
+    }
+    .btn-warn:hover:not(:disabled) {
+      background-color: var(--warning-container);
+      color: var(--on-surface);
+    }
+
+    .btn-danger {
+      background-color: var(--background);
+      color: var(--error);
+      border-color: var(--error);
+      padding-right: var(--space-md);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--error-container);
+      color: var(--on-surface);
+    }
+
+    .select-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .carbon-select {
+      min-height: 44px;
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-xl) 0 var(--space-md);
+      font-size: 0.9375rem;
+      cursor: pointer;
+    }
+    .carbon-select:hover {
+      background-color: var(--surface-hover);
+    }
+
+    /* Telemetry Strip (4 Key-Figure Tiles) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      border-bottom: 2px solid var(--outline-variant);
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .kpi-tile.is-primary { border-bottom: var(--indicator); }
+    .kpi-tile.is-warning { border-bottom: var(--indicator-warning); }
+    .kpi-tile.is-error { border-bottom: var(--indicator-error); }
+    .kpi-tile.is-positive { border-bottom: var(--indicator-positive); }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+      white-space: nowrap;
+    }
+    .badge-neutral { background-color: var(--primary-container); color: var(--on-primary-container); }
+    .badge-warning { background-color: var(--warning-container); color: var(--on-surface); }
+    .badge-error { background-color: var(--error-container); color: var(--error); }
+    .badge-positive { background-color: var(--positive-container); color: var(--positive); }
+
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Interactive Conveyor Canvas Section */
+    .line-stage-section {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .interaction-hint {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .conveyor-frame {
+      position: relative;
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+    }
+
+    .svg-well {
+      background-color: var(--background);
+      border: var(--rule);
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .line-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 360px;
+      user-select: none;
+    }
+
+    /* Station interactive hit states inside SVG */
+    .station-group {
+      cursor: pointer;
+      outline: none;
+    }
+    .station-card-bg {
+      fill: var(--background);
+      stroke: var(--outline-variant);
+      stroke-width: 1.5;
+      transition: stroke var(--dur-micro) var(--ease-out), fill var(--dur-micro) var(--ease-out);
+    }
+    .station-group:hover .station-card-bg,
+    .station-group:focus-visible .station-card-bg {
+      stroke: var(--primary);
+      stroke-width: 2;
+      fill: var(--surface-container-low);
+    }
+    .station-group.is-selected .station-card-bg {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+    }
+    .station-group.is-bottleneck .station-top-bar {
+      fill: var(--error);
+    }
+    .station-group.is-warning-station .station-top-bar {
+      fill: var(--warning);
+    }
+    .station-group.is-normal .station-top-bar {
+      fill: var(--primary);
+    }
+    .station-group.is-improved .station-top-bar {
+      fill: var(--positive);
+    }
+
+    /* Floating Hover Popover inside conveyor frame */
+    .station-popover {
+      position: absolute;
+      z-index: 20;
+      max-width: 340px;
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--primary);
+      box-shadow: var(--shadow-2);
+      padding: var(--space-md);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .station-popover.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .station-popover.is-error-pop { border-left-color: var(--error); }
+    .station-popover.is-warn-pop { border-left-color: var(--warning); }
+    .station-popover.is-ok-pop { border-left-color: var(--positive); }
+
+    .popover-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .popover-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .popover-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-sm) 0;
+      line-height: 1.45;
+    }
+    .popover-rate {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+    }
+
+    /* Station Quick-Jump Tabs (Accessible keyboard/touch companion) */
+    .station-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 1px;
+      background-color: var(--outline-variant);
+      border: var(--rule);
+      margin-top: var(--space-sm);
+    }
+    .station-tab-btn {
+      min-height: 48px;
+      background-color: var(--background);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-sm);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .station-tab-btn:hover {
+      background-color: var(--surface-container);
+    }
+    .station-tab-btn.is-active {
+      background-color: var(--surface-container);
+      border-bottom: var(--indicator);
+    }
+    .station-tab-btn .tab-step {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .station-tab-btn .tab-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .station-tab-btn .tab-flag {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--error);
+    }
+    .station-tab-btn .tab-flag.is-warn { color: var(--warning); }
+    .station-tab-btn .tab-flag.is-ok { color: var(--positive); }
+
+    /* Station Inspector Panel (Asymmetric 7 + 5 Grid) */
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .inspector-card {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      container-type: inline-size;
+    }
+
+    .inspector-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .inspector-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .pin-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .detail-blocks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    @container (max-width: 520px) {
+      .detail-blocks {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .detail-box {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+    .detail-box.is-full {
+      grid-column: 1 / -1;
+    }
+    .detail-box.is-bottleneck-box {
+      border-left: 3px solid var(--error);
+    }
+    .detail-box.is-improve-box {
+      border-left: 3px solid var(--positive);
+    }
+
+    .detail-box-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .detail-box-text {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      line-height: 1.5;
+    }
+
+    .spec-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .spec-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+      padding-top: var(--space-xs);
+      border-top: var(--rule);
+    }
+    .spec-list li:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+    .spec-key {
+      color: var(--on-surface-variant);
+    }
+    .spec-val {
+      font-family: var(--font-label);
+      font-weight: 500;
+      color: var(--on-surface);
+      text-align: right;
+    }
+
+    /* Right Panel: Pareto / Capability Bars & Live Event Log */
+    .side-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .metric-breakdown {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .bar-list {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+
+    .bar-row {
+      display: grid;
+      gap: 4px;
+    }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .bar-name {
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+    .bar-val {
+      font-family: var(--font-label);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+    }
+    .bar-track {
+      height: 10px;
+      background-color: var(--surface-container-high);
+      width: 100%;
+    }
+    .bar-fill {
+      height: 100%;
+      background-color: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .bar-fill.is-error { background-color: var(--error); }
+    .bar-fill.is-warn { background-color: var(--warning); }
+    .bar-fill.is-ok { background-color: var(--positive); }
+
+    .event-log-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .event-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+    }
+    .event-table th {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-xs) var(--space-sm);
+      background-color: var(--surface-container-high);
+      font-weight: 500;
+    }
+    .event-table td {
+      padding: var(--space-xs) var(--space-sm);
+      border-top: var(--rule);
+      font-family: var(--font-label);
+      color: var(--on-surface);
+      vertical-align: middle;
+    }
+    .event-table tr:nth-child(even) td {
+      background-color: var(--background);
+    }
+    .status-dot-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: var(--rounded-full);
+      font-size: 0.6875rem;
+      font-weight: 500;
+    }
+
+    .source-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .inspector-grid {
+        grid-template-columns: 1fr;
+      }
+      .station-tabs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .station-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .control-strip {
+        padding: var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Masthead -->
+    <header class="masthead">
+      <div class="masthead-top">
+        <div class="title-block">
+          <p class="kicker-line">Hacettepe Üniversitesi · KUM 653 Altı Sigma DMAIC Ön Üretim Tanıtımı</p>
+          <h1 class="headline">Hat-1 Hazır Sandviç Üretim Hattı <strong>Canlı Süreç Simülasyonu</strong></h1>
+          <p class="subtitle">Ekmek beslemeden lazer SKT’ye kadar 11 adımlı üretim akışını izleyin; %4,5 gramaj rework ve %2,1 MAP ambalaj scrap darboğazlarını istasyon bazında inceleyin.</p>
+        </div>
+
+        <div class="scenario-bar">
+          <span class="field-label" id="scenario-label">Simülasyon Senaryosu</span>
+          <div class="mode-switch" role="group" aria-labelledby="scenario-label">
+            <button type="button" class="mode-btn is-active" id="btn-mode-baseline" onclick="setScenarioMode('baseline')">
+              Baz Durum (Ön Üretim)<br>
+              <span style="font-family:'IBM Plex Mono', monospace;font-size:0.75rem;color:#da1e28;">%4,5 Rework · %2,1 Scrap</span>
+            </button>
+            <button type="button" class="mode-btn" id="btn-mode-improved" onclick="setScenarioMode('improved')">
+              Poka-Yoke &amp; PLC Sonrası<br>
+              <span style="font-family:'IBM Plex Mono', monospace;font-size:0.75rem;color:#198038;">%1,3 Rework · %0,65 Scrap</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Presentation Playback & Demo Controls -->
+      <div class="control-strip" role="region" aria-label="Simülasyon Kontrolleri">
+        <div class="control-group">
+          <button type="button" class="btn btn-primary" id="btn-play-pause" onclick="togglePlayPause()">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" id="icon-play-pause">
+              <rect x="3" y="2" width="3.5" height="12" fill="currentColor"></rect>
+              <rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"></rect>
+            </svg>
+            <span id="text-play-pause">Durdur</span>
+          </button>
+
+          <button type="button" class="btn btn-secondary" onclick="stepSimulation()">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <polygon points="2,2 10,8 2,14" fill="currentColor"></polygon>
+              <rect x="11.5" y="2" width="2.5" height="12" fill="currentColor"></rect>
+            </svg>
+            <span>Adım İlerlet</span>
+          </button>
+
+          <button type="button" class="btn btn-ghost" onclick="resetSimulation()">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"></path>
+            </svg>
+            <span>Sıfırla</span>
+          </button>
+
+          <div class="select-wrap">
+            <label class="field-label" for="speed-select">Hat Hızı</label>
+            <select id="speed-select" class="carbon-select" onchange="setSpeed(this.value)">
+              <option value="0.6">0,6× Sunum Modu</option>
+              <option value="1" selected>1,0× Normal Akış</option>
+              <option value="1.8">1,8× Hızlı Akış</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <button type="button" class="btn btn-warn" onclick="queueTestDefect('rework')" title="Sıradaki sandviçin Checkweigher'da gramaj hatası vermesini sağlar">
+            <span>+ Rework Örneği Gönder</span>
+          </button>
+          <button type="button" class="btn btn-danger" onclick="queueTestDefect('scrap')" title="Sıradaki sandviçin MAP ambalajda sızıntı/çene hatası vermesini sağlar">
+            <span>+ Scrap Örneği Gönder</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live KPI Telemetry Strip -->
+    <section class="kpi-grid" aria-label="Canlı Hat Performans Göstergeleri">
+      <div class="kpi-tile is-primary">
+        <span class="kpi-label">Hat Girişi / OK Sevkiyat</span>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="kpi-total-ok">0 / 0</span>
+          <span class="kpi-badge badge-neutral" id="kpi-state-badge">ÇALIŞIYOR</span>
+        </div>
+        <p class="kpi-sub">Hedef Net Gramaj: 180 g ± 5 g (Checkweigher %100)</p>
+      </div>
+
+      <div class="kpi-tile is-warning">
+        <span class="kpi-label">Gramaj Rework (Adım 4→5)</span>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="kpi-rework-count">0</span>
+          <span class="kpi-badge badge-warning" id="kpi-rework-rate">Baz: %4,50</span>
+        </div>
+        <p class="kpi-sub" id="kpi-rework-sub">45.000 PPM · Göz kararı dolum kaynaklı</p>
+      </div>
+
+      <div class="kpi-tile is-error">
+        <span class="kpi-label">MAP Ambalaj Scrap (Adım 9→11)</span>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="kpi-scrap-count">0</span>
+          <span class="kpi-badge badge-error" id="kpi-scrap-rate">Baz: %2,10</span>
+        </div>
+        <p class="kpi-sub" id="kpi-scrap-sub">21.000 PPM · Çene (%52) + N₂ (%31) + Bıçak (%17)</p>
+      </div>
+
+      <div class="kpi-tile is-positive" id="kpi-sigma-tile">
+        <span class="kpi-label">Süreç Sigma &amp; Maliyet Etkisi</span>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="kpi-sigma-val">3,53 σ</span>
+          <span class="kpi-badge badge-error" id="kpi-cost-badge">-31.200 € / yıl</span>
+        </div>
+        <p class="kpi-sub" id="kpi-sigma-sub">Ölçüm %GRR: %71,40 (AIAG Red) · Cpk: 0,48</p>
+      </div>
+    </section>
+
+    <!-- Live Production Line Canvas -->
+    <section class="line-stage-section" aria-label="İnteraktif Üretim Hattı Şeması">
+      <div class="section-head">
+        <h2 class="section-title">Hat-1 Etkileşimli Üretim Akışı (Adım 1–11)</h2>
+        <span class="interaction-hint">İncelemek için istasyonun üzerine gelin veya sabitlemek için tıklayın</span>
+      </div>
+
+      <div class="conveyor-frame" id="conveyor-frame">
+        <!-- Hover Popover -->
+        <div class="station-popover" id="station-popover" role="status" aria-live="polite">
+          <div class="popover-kicker" id="pop-kicker">ADIM 1–2</div>
+          <h3 class="popover-title" id="pop-title">Ekmek Besleme &amp; Açma</h3>
+          <p class="popover-desc" id="pop-desc">Açıklama</p>
+          <span class="popover-rate badge-neutral" id="pop-rate">Normal Akış</span>
+        </div>
+
+        <div class="svg-well">
+          <svg class="line-svg" id="production-svg" viewBox="0 0 1120 420" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Hat-1 Hazır Sandviç Üretim Hattı Simülasyonu">
+            <defs>
+              <pattern id="belt-pattern" width="28" height="18" patternUnits="userSpaceOnUse">
+                <rect width="28" height="18" fill="#393939"></rect>
+                <path d="M 8 2 L 16 9 L 8 16" fill="none" stroke="#6f6f6f" stroke-width="2"></path>
+              </pattern>
+              <pattern id="rework-pattern" width="20" height="12" patternUnits="userSpaceOnUse">
+                <rect width="20" height="12" fill="#e0e0e0"></rect>
+                <line x1="0" y1="6" x2="10" y2="6" stroke="#8d8d8d" stroke-width="1.5"></line>
+              </pattern>
+            </defs>
+
+            <!-- Top Status & Legend Strip inside diagram -->
+            <rect x="0" y="0" width="1120" height="34" fill="#f4f4f4"></rect>
+            <line x1="0" y1="34" x2="1120" y2="34" stroke="#e0e0e0" stroke-width="1"></line>
+            <text x="18" y="21" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#525252" letter-spacing="0.08em">ANA KONVEYÖR HATTI (180 g ± 5 g)</text>
+
+            <!-- Legend items top right -->
+            <rect x="650" y="12" width="10" height="10" fill="#0f62fe"></rect>
+            <text x="666" y="21" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#525252">Normal İstasyon</text>
+
+            <rect x="786" y="12" width="10" height="10" fill="#8e6a00"></rect>
+            <text x="802" y="21" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#525252">Rework Ayrımı (%4,5)</text>
+
+            <rect x="955" y="12" width="10" height="10" fill="#da1e28"></rect>
+            <text x="971" y="21" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#525252">Scrap Darboğaz (%2,1)</text>
+
+            <!-- Main Conveyor Track -->
+            <rect x="24" y="192" width="1028" height="22" fill="#525252"></rect>
+            <rect id="moving-belt" x="28" y="194" width="1020" height="18" fill="url(#belt-pattern)"></rect>
+            <!-- Rollers -->
+            <circle cx="34" cy="203" r="6" fill="#8d8d8d" stroke="#262626" stroke-width="1.5"></circle>
+            <circle cx="1044" cy="203" r="6" fill="#8d8d8d" stroke="#262626" stroke-width="1.5"></circle>
+
+            <!-- Rework Bypass Track (Below Station 4: Adım 6-8) -->
+            <path d="M 656 214 L 656 322 L 500 322 L 500 342 L 692 342 L 692 214" fill="none" stroke="#e0e0e0" stroke-width="18" stroke-linejoin="round"></path>
+            <path d="M 656 214 L 656 322 L 500 322 L 500 342 L 692 342 L 692 214" fill="none" stroke="#8e6a00" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round"></path>
+            <text x="596" y="280" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#8e6a00">NOK REWORK DÖNGÜSÜ</text>
+
+            <!-- Scrap Eject Chute (Below Station 6: Adım 11) -->
+            <path d="M 996 214 L 996 314" fill="none" stroke="#e0e0e0" stroke-width="16"></path>
+            <path d="M 996 214 L 996 314" fill="none" stroke="#da1e28" stroke-width="1.5" stroke-dasharray="4 4"></path>
+
+            <!-- Scrap Bin -->
+            <g id="scrap-bin">
+              <rect x="942" y="314" width="108" height="68" fill="#fff1f1" stroke="#da1e28" stroke-width="1.5"></rect>
+              <rect x="942" y="314" width="108" height="20" fill="#da1e28"></rect>
+              <text x="996" y="328" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" fill="#ffffff">ISKARTA / SCRAP</text>
+              <text x="996" y="352" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#161616" id="svg-scrap-counter">0 paket</text>
+              <text x="996" y="369" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#da1e28" id="svg-scrap-ppm">21.000 PPM</text>
+            </g>
+
+            <!-- OK Output Zone -->
+            <g id="ok-bin">
+              <rect x="1054" y="160" width="56" height="84" fill="#defbe6" stroke="#198038" stroke-width="1.5"></rect>
+              <text x="1082" y="182" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" fill="#198038">SEVK</text>
+              <text x="1082" y="196" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" fill="#198038">OK</text>
+              <text x="1082" y="224" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="600" fill="#161616" id="svg-ok-counter">0</text>
+            </g>
+
+            <!-- STATION 1: Adım 1-2 Ekmek Besleme & Açma -->
+            <g class="station-group is-normal is-selected" id="svg-st1" data-station="st1" tabindex="0" role="button" aria-label="Adım 1-2: Ekmek Besleme ve Açma istasyonunu incele">
+              <rect class="station-card-bg" x="34" y="50" width="146" height="130"></rect>
+              <rect class="station-top-bar" x="34" y="50" width="146" height="4"></rect>
+              <text x="44" y="70" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#525252">ADIM 1–2</text>
+              <text x="44" y="86" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="600" fill="#161616">Ekmek Besleme</text>
+              <text x="44" y="101" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="600" fill="#161616">&amp; Açma</text>
+              <!-- Hopper Graphic -->
+              <rect x="78" y="114" width="56" height="44" fill="#f4f4f4" stroke="#8d8d8d" stroke-width="1.2"></rect>
+              <rect x="86" y="121" width="40" height="8" fill="#b87a3d"></rect>
+              <rect x="86" y="132" width="40" height="8" fill="#f0d8a8" stroke="#b87a3d" stroke-width="1"></rect>
+              <rect x="86" y="143" width="40" height="8" fill="#b87a3d"></rect>
+              <path d="M 96 158 L 116 158 L 111 174 L 101 174 Z" fill="#262626"></path>
+              <text x="44" y="172" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#525252">65g ± 2g</text>
+            </g>
+
+            <!-- STATION 2: Adım 3 Sensörlü Sos Dozajlama -->
+            <g class="station-group is-normal" id="svg-st2" data-station="st2" tabindex="0" role="button" aria-label="Adım 3: Sensörlü Sos Dozajlama istasyonunu incele">
+              <rect class="station-card-bg" x="196" y="50" width="144" height="130"></rect>
+              <rect class="station-top-bar" x="196" y="50" width="144" height="4"></rect>
+              <text x="206" y="70" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#525252">ADIM 3</text>
+              <text x="206" y="86" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="600" fill="#161616">Sensörlü Sos</text>
+              <text x="206" y="101" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="600" fill="#161616">Dozajlama</text>
+              <!-- Tank & Nozzle -->
+              <rect x="248" y="112" width="40" height="36" fill="#f4f4f4" stroke="#8d8d8d" stroke-width="1.2"></rect>
+              <rect x="252" y="126" width="32" height="18" fill="#d99b26" opacity="0.6"></rect>
+              <polygon points="262,148 274,148 270,168 266,168" fill="#262626"></polygon>
+              <!-- Sensor Beam (flashes when sandwich passes) -->
+              <line id="sauce-sensor-beam" x1="234" y1="162" x2="234" y2="192" stroke="#0f62fe" stroke-width="2" stroke-dasharray="3 2" opacity="0.3"></line>
+              <circle id="sauce-sensor-led" cx="234" cy="158" r="3.5" fill="#8d8d8d"></circle>
+              <path id="sauce-stream" d="M 268 168 L 268 188" stroke="#d99b26" stroke-width="3" opacity="0"></path>
+              <text x="206" y="172" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#525252">Oto. Nozul</text>
+            </g>
+
+            <!-- STATION 3: Adım 4 Manuel İç Dolum (DARBOĞAZ 1) -->
+            <g class="station-group is-bottleneck" id="svg-st3" data-station="st3" tabindex="0" role="button" aria-label="Adım 4: Manuel İç Dolum darboğaz istasyonunu incele">
+              <rect class="station-card-bg" x="356" y="50" width="152" height="130"></rect>
+              <rect class="station-top-bar" x="356" y="50" width="152" height="4"></rect>
+              <text x="366" y="70" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#da1e28" id="st3-kicker">ADIM 4 · DARBOĞAZ 1</text>
+              <text x="366" y="86" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="600" fill="#161616">Manuel İç Dolum</text>
+              <text x="366" y="101" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#da1e28" id="st3-sub-rate">%4,5 Rework · Cpk 0,48</text>
+              <!-- Operator / Poka-Yoke Graphic -->
+              <circle cx="432" cy="122" r="10" fill="#e0e0e0" stroke="#8d8d8d" stroke-width="1.2"></circle>
+              <path d="M 412 148 C 412 136 452 136 452 148" fill="#e0e0e0" stroke="#8d8d8d" stroke-width="1.2"></path>
+              <!-- Ingredient Trays -->
+              <rect x="376" y="152" width="32" height="12" fill="#c94a5a" opacity="0.85"></rect>
+              <rect x="416" y="152" width="32" height="12" fill="#e6b830" opacity="0.9"></rect>
+              <!-- Poka-Yoke LED indicator (shown active in Improved mode) -->
+              <rect id="st3-poka-led" x="458" y="148" width="38" height="18" fill="#f4f4f4" stroke="#e0e0e0" stroke-width="1"></rect>
+              <text id="st3-poka-txt" x="477" y="160" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="8.5" fill="#525252">GÖZ KARARI</text>
+            </g>
+
+            <!-- STATION 4: Adım 5 Checkweigher & Adım 6-8 Rework Masası -->
+            <g class="station-group is-warning-station" id="svg-st4" data-station="st4" tabindex="0" role="button" aria-label="Adım 5-8: Checkweigher Tartım ve Rework Ayrım istasyonunu incele">
+              <rect class="station-card-bg" x="524" y="50" width="160" height="130"></rect>
+              <rect class="station-top-bar" x="524" y="50" width="160" height="4"></rect>
+              <text x="534" y="70" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#8e6a00">ADIM 5–8 · TARTIM</text>
+              <text x="534" y="86" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="600" fill="#161616">Checkweigher &amp;</text>
+              <text x="534" y="101" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="600" fill="#161616">Rework Ayrımı</text>
+              <!-- Scale Digital Screen -->
+              <rect x="546" y="114" width="116" height="40" fill="#262626"></rect>
+              <text id="cw-screen-weight" x="604" y="134" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="500" fill="#ffffff">180,0 g</text>
+              <text id="cw-screen-status" x="604" y="148" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9" fill="#defbe6">BEKLİYOR · OK</text>
+              <!-- Loadcell Platform on Belt -->
+              <rect x="576" y="186" width="56" height="6" fill="#0f62fe"></rect>
+              <text x="534" y="172" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#525252">180g ± 5g · %100</text>
+
+              <!-- Rework Table Below (Part of Station 4 interactive area) -->
+              <rect x="514" y="346" width="170" height="58" fill="#fcf4d6" stroke="#8e6a00" stroke-width="1.5"></rect>
+              <text x="599" y="364" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" fill="#161616">ADIM 6–8: REWORK MASASI</text>
+              <text x="599" y="380" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#525252" id="svg-rework-grr">Masaüstü Terazi (%GRR: %71,4)</text>
+              <text x="599" y="395" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#8e6a00" id="svg-rework-counter">Düzeltilen: 0 adet</text>
+            </g>
+
+            <!-- Diverter Gate Arm at x=656, y=194 -->
+            <line id="diverter-arm" x1="656" y1="194" x2="674" y2="194" stroke="#8e6a00" stroke-width="4" stroke-linecap="square"></line>
+
+            <!-- STATION 5: Adım 9 MAP Ambalajlama (DARBOĞAZ 2) -->
+            <g class="station-group is-bottleneck" id="svg-st5" data-station="st5" tabindex="0" role="button" aria-label="Adım 9: MAP Ambalajlama darboğaz istasyonunu incele">
+              <rect class="station-card-bg" x="702" y="50" width="166" height="130"></rect>
+              <rect class="station-top-bar" x="702" y="50" width="166" height="4"></rect>
+              <text x="712" y="70" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#da1e28" id="st5-kicker">ADIM 9 · DARBOĞAZ 2</text>
+              <text x="712" y="86" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="600" fill="#161616">MAP Ambalajlama</text>
+              <text x="712" y="101" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#da1e28" id="st5-sub-rate">%2,1 Scrap · Çene / N₂ / Bıçak</text>
+              <!-- Film Roll & Gas/Sealing Jaw -->
+              <circle cx="734" cy="132" r="14" fill="#d0e2ff" stroke="#0f62fe" stroke-width="1.2"></circle>
+              <circle cx="734" cy="132" r="4" fill="#ffffff" stroke="#0f62fe" stroke-width="1"></circle>
+              <line x1="748" y1="132" x2="782" y2="150" stroke="#0f62fe" stroke-width="1.2" stroke-dasharray="3 2"></line>
+
+              <!-- Reciprocating Heat Jaw -->
+              <g id="map-jaw-group">
+                <rect x="780" y="114" width="46" height="22" fill="#262626"></rect>
+                <rect x="784" y="136" width="38" height="6" fill="#da1e28"></rect>
+                <text x="803" y="128" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9" fill="#ffffff" id="map-temp-txt">130°C?</text>
+              </g>
+
+              <!-- N2 Gas Nozzle & Mist -->
+              <rect x="836" y="116" width="20" height="28" fill="#e0e0e0" stroke="#005d5d" stroke-width="1.2"></rect>
+              <text x="846" y="134" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9" fill="#005d5d">N₂</text>
+              <circle id="n2-puff-1" cx="846" cy="158" r="4" fill="#005d5d" opacity="0"></circle>
+              <circle id="n2-puff-2" cx="846" cy="168" r="6" fill="#005d5d" opacity="0"></circle>
+
+              <text x="712" y="172" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#525252" id="st5-plc-status">PLC Kilitsiz</text>
+            </g>
+
+            <!-- STATION 6: Adım 10-11 Lazer SKT & Nihai Kontrol -->
+            <g class="station-group is-normal" id="svg-st6" data-station="st6" tabindex="0" role="button" aria-label="Adım 10-11: Lazer SKT ve Nihai Kontrol istasyonunu incele">
+              <rect class="station-card-bg" x="884" y="50" width="154" height="130"></rect>
+              <rect class="station-top-bar" x="884" y="50" width="154" height="4"></rect>
+              <text x="894" y="70" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#525252">ADIM 10–11</text>
+              <text x="894" y="86" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="600" fill="#161616">Lazer SKT &amp;</text>
+              <text x="894" y="101" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="600" fill="#161616">Nihai Kontrol</text>
+              <!-- Laser Head -->
+              <rect x="912" y="116" width="32" height="24" fill="#262626"></rect>
+              <line id="laser-beam" x1="928" y1="140" x2="928" y2="188" stroke="#da1e28" stroke-width="2" opacity="0"></line>
+              <text x="928" y="131" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="8.5" fill="#ffffff">SKT</text>
+              <!-- O2 Sensor Gate -->
+              <rect x="974" y="116" width="44" height="28" fill="#f4f4f4" stroke="#8d8d8d" stroke-width="1.2"></rect>
+              <text x="996" y="129" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="8.5" fill="#161616">O₂ &lt; %1,5</text>
+              <text x="996" y="140" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="8" fill="#525252" id="st6-qc-method">El Testi</text>
+              <text x="894" y="172" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="#525252">Kontrast &gt; %85</text>
+            </g>
+
+            <!-- Scrap Eject Gate at x=996, y=194 -->
+            <line id="scrap-gate-arm" x1="996" y1="194" x2="1012" y2="194" stroke="#da1e28" stroke-width="4" stroke-linecap="square"></line>
+
+            <!-- Dynamic Sandwiches Layer (Managed by JS) -->
+            <g id="sandwiches-layer"></g>
+          </svg>
+        </div>
+
+        <!-- Station Selector Strip (Keyboard/Touch Friendly Mirror of SVG Stations) -->
+        <div class="station-tabs" role="tablist" aria-label="İstasyon Hızlı Seçimi">
+          <button type="button" class="station-tab-btn is-active" id="tab-st1" onclick="pinStation('st1')" role="tab" aria-selected="true">
+            <span class="tab-step">Adım 1–2</span>
+            <span class="tab-name">Ekmek Besleme</span>
+            <span class="tab-flag is-ok">Girdi: 65 g ± 2 g</span>
+          </button>
+          <button type="button" class="station-tab-btn" id="tab-st2" onclick="pinStation('st2')" role="tab" aria-selected="false">
+            <span class="tab-step">Adım 3</span>
+            <span class="tab-name">Sos Dozajlama</span>
+            <span class="tab-flag is-ok">Sensörlü Otomatik</span>
+          </button>
+          <button type="button" class="station-tab-btn" id="tab-st3" onclick="pinStation('st3')" role="tab" aria-selected="false">
+            <span class="tab-step">Adım 4</span>
+            <span class="tab-name">Manuel İç Dolum</span>
+            <span class="tab-flag" id="tab-flag-st3">Darboğaz 1 · %4,5 Rework</span>
+          </button>
+          <button type="button" class="station-tab-btn" id="tab-st4" onclick="pinStation('st4')" role="tab" aria-selected="false">
+            <span class="tab-step">Adım 5–8</span>
+            <span class="tab-name">Checkweigher &amp; Rework</span>
+            <span class="tab-flag is-warn" id="tab-flag-st4">%GRR %71,4 (Red)</span>
+          </button>
+          <button type="button" class="station-tab-btn" id="tab-st5" onclick="pinStation('st5')" role="tab" aria-selected="false">
+            <span class="tab-step">Adım 9</span>
+            <span class="tab-name">MAP Ambalajlama</span>
+            <span class="tab-flag" id="tab-flag-st5">Darboğaz 2 · %2,1 Scrap</span>
+          </button>
+          <button type="button" class="station-tab-btn" id="tab-st6" onclick="pinStation('st6')" role="tab" aria-selected="false">
+            <span class="tab-step">Adım 10–11</span>
+            <span class="tab-name">Lazer SKT &amp; Kontrol</span>
+            <span class="tab-flag is-warn" id="tab-flag-st6">3,53 σ · Nihai Kapı</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detailed Station Inspector & Live Bottleneck Telemetry -->
+    <section class="inspector-grid" aria-label="İstasyon Süreç ve Darboğaz Detayı">
+      <article class="inspector-card" id="inspector-card">
+        <div class="inspector-header">
+          <div>
+            <span class="kpi-label" id="ins-step-label">ADIM 1–2 · SÜREÇ İSTASYONU</span>
+            <h3 class="inspector-title" id="ins-title">Ekmek Besleme ve Açma</h3>
+          </div>
+          <span class="pin-status" id="ins-pin-badge">Sabitlendi · İstasyon 1</span>
+        </div>
+
+        <div class="detail-blocks">
+          <div class="detail-box is-full">
+            <h4 class="detail-box-label">Süreç İşleyişi (Nasıl Çalışır?)</h4>
+            <p class="detail-box-text" id="ins-process"></p>
+          </div>
+
+          <div class="detail-box is-bottleneck-box" id="ins-bottleneck-box">
+            <h4 class="detail-box-label">Darboğaz, Hata Oranı &amp; Kök Neden</h4>
+            <p class="detail-box-text" id="ins-bottleneck"></p>
+          </div>
+
+          <div class="detail-box">
+            <h4 class="detail-box-label">CTQ ve Ölçüm Parametreleri</h4>
+            <ul class="spec-list" id="ins-specs"></ul>
+          </div>
+
+          <div class="detail-box is-full is-improve-box">
+            <h4 class="detail-box-label">DMAIC İyileştirme Çözümü (Poka-Yoke / PLC / MSA)</h4>
+            <p class="detail-box-text" id="ins-improve"></p>
+          </div>
+        </div>
+      </article>
+
+      <aside class="side-stack">
+        <!-- Station-Specific Quantitative Breakdown -->
+        <div class="metric-breakdown">
+          <div class="section-head">
+            <h3 class="subhead-title" style="margin:0;font-size:clamp(1rem, 0.96rem + 0.2vw, 1.125rem);font-weight:600;" id="side-chart-title">İstasyon Hata &amp; Yeterlilik Dağılımı</h3>
+            <span class="kpi-label" id="side-chart-unit">PPM / % PAY</span>
+          </div>
+          <p class="kpi-sub" id="side-chart-desc" style="margin:0;"></p>
+          <div class="bar-list" id="side-bar-list"></div>
+        </div>
+
+        <!-- Live Event Log -->
+        <div class="event-log-panel">
+          <div class="section-head">
+            <h3 style="margin:0;font-size:clamp(1rem, 0.96rem + 0.2vw, 1.125rem);font-weight:600;">Canlı Hat Olay Kaydı</h3>
+            <span class="kpi-label">SON 5 ÜRÜN</span>
+          </div>
+          <table class="event-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Gramaj</th>
+                <th>Aşama / Durum</th>
+              </tr>
+            </thead>
+            <tbody id="event-log-body">
+              <tr>
+                <td colspan="3" style="color:#525252;">Simülasyon başlatılıyor…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="source-footer">
+      <span>Kaynak: Hacettepe Üniversitesi KUM 653 Altı Sigma Kalite Girişimi — Hat-1 Hazır Sandviç Üretim Hattı DMAIC Projesi</span>
+      <span>Kısayol: Oynat / Durdur için Boşluk (Space) tuşunu kullanabilirsiniz.</span>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. VERİ MODELİ (Hacettepe KUM 653 Altı Sigma DMAIC Kaynak Verileri)
+    // =========================================================================
+    const STATION_DATA = {
+      st1: {
+        id: 'st1',
+        stepLabel: `ADIM 1–2 · TEDARİK & HAT GİRİŞİ`,
+        title: `Ekmek Besleme ve Açma`,
+        type: `normal`,
+        rateBadge: `Stabil Girdi · 65 g ± 2 g`,
+        rateClass: `badge-neutral`,
+        process: `Ekmek fırınından gelen önceden kesilmiş sandviç ekmekleri otomatik besleme magazini aracılığıyla ana konveyöre bırakılır ve iç doluma uygun şekilde üst/alt kapakları aralanır.`,
+        bottleneck: `Doğrudan scrap veya rework noktası değildir; ancak 6M (Malzeme) analizine göre ekmek ağzı açılma farkı ve 65 g ± 2 g dışındaki ekmek gramajı sapmaları Adım 4 manuel dolumda toplam ağırlık varyansını tetikleyebilir.`,
+        improve: `Girdi kalite kontrolünde kesik ekmek ağırlık toleransı (65 g ± 2 g) izlenir ve açma bıçağı/kılavuz ayarı TPM otonom bakım kartlarıyla standartlaştırılır.`,
+        specs: [
+          { k: `Tedarikçi / Girdi`, v: `Ekmek Fırını · 65 g ± 2 g` },
+          { k: `Konveyör Giriş`, v: `%100 Otomatik Besleme` },
+          { k: `Kapsam Durumu`, v: `Kapsam Dahili (In-Scope)` },
+          { k: `Fırın Pişirme`, v: `Kapsam Dışı (Out-of-Scope)` }
+        ],
+        chartTitle: `Sandviç Bileşen Ağırlık Payı`,
+        chartUnit: `HEDEF 180 g ± 5 g`,
+        chartDesc: `Net 180 g hedef ağırlığın girdi ve istasyonlara dağılım yapısı:`,
+        bars: [
+          { name: `Kesik Ekmek (Adım 1–2)`, val: `65 g ± 2 g`, pct: 36, cls: `` },
+          { name: `Sensörlü Sos Dozajı (Adım 3)`, val: `~15 g (Otomatik)`, pct: 12, cls: `` },
+          { name: `Manuel İç Dolum (Adım 4)`, val: `~100 g (Varyasyon Kaynağı)`, pct: 56, cls: `is-warn` }
+        ]
+      },
+      st2: {
+        id: 'st2',
+        stepLabel: `ADIM 3 · OTOMATİK DOZAJLAMA`,
+        title: `Sensörlü Sos Dozajlama`,
+        type: `normal`,
+        rateBadge: `Stabil Adım · Sensör Kontrollü`,
+        rateClass: `badge-neutral`,
+        process: `Fotoelektrik sensör konveyör üzerinde sandviç ekmeğini algıladığı anda pnömatik dozajlama nozulunu tetikler ve açık ekmeğin tabanına standart gramajda sos uygular.`,
+        bottleneck: `Bu istasyon otomatik ve sensör kontrollü olduğu için ana darboğaz oluşturmaz. Sos viskozitesi ve nozul basıncı sabit tutulduğunda gramaj sapmasına katkısı düşüktür.`,
+        improve: `Vardiya başı nozul temizliği ve dozaj kalibrasyonu görsel OPL (Tek Nokta Dersi) talimatları ile standart hale getirilmiştir.`,
+        specs: [
+          { k: `Tetikleme`, v: `Fotoelektrik Hat Sensörü` },
+          { k: `Dozaj Yöntemi`, v: `Otomatik Nozul` },
+          { k: `Kapsam Durumu`, v: `Kapsam Dahili` },
+          { k: `Hata Katkısı`, v: `Düşük (Stabil Süreç)` }
+        ],
+        chartTitle: `Ön Hazırlık İstasyonları Stabilite Karşılaştırması`,
+        chartUnit: `RİSK DÜZEYİ`,
+        chartDesc: `İç dolum öncesi otomatik adımların süreç varyansına etkisi:`,
+        bars: [
+          { name: `Adım 1–2: Ekmek Besleme & Açma`, val: `Düşük / Orta (Malzeme)`, pct: 25, cls: `` },
+          { name: `Adım 3: Sensörlü Sos Dozajlama`, val: `Düşük (Otomatik)`, pct: 14, cls: `is-ok` },
+          { name: `Adım 4: Manuel İç Dolum (Sonraki)`, val: `Kritik (%4,5 Rework)`, pct: 92, cls: `is-error` }
+        ]
+      },
+      st3: {
+        id: 'st3',
+        stepLabel: `ADIM 4 · DARBOĞAZ 1 (HATA 1)`,
+        title: `Manuel İç Dolum İstasyonu`,
+        type: `bottleneck`,
+        rateBadge: `%4,50 Rework (45.000 PPM)`,
+        rateClass: `badge-error`,
+        rateBadgeImproved: `%1,30 Rework (13.000 PPM)`,
+        rateClassImproved: `badge-positive`,
+        process: `Operatörler şarküteri, peynir ve yardımcı iç dolum malzemelerini soslanmış sandviç ekmeğinin içerisine hat hızında elle yerleştirir.`,
+        bottleneck: `Ana gramaj darboğazıdır (%4,5 rework / 45.000 PPM). 5 Neden analizine göre dilimler sayılmadan/tartılmadan göz kararı konulmaktadır. Operatörler arası ciddi fark vardır (Op.1: 179,8 g; Op.2 Giveaway: 184,2 g; Op.3 Eksik: 175,4 g). Süreç yeterliliği Cp = 0,67 ve Cpk = 0,48 ile kabul sınırının çok altındadır.`,
+        improve: `6.500 € yatırımla Poka-Yoke Tartılı LED Hazne (Loadcell + Pick-to-Light LED) kurulmuştur. Eksilen veya fazla konan gramaj anlık uyarıyla düzeltilir; Rework %4,5 → %1,3’e (%71 azalma), Cpk 0,48 → 1,42’ye yükselir.`,
+        specs: [
+          { k: `Rework Oranı (Baz → Sonrası)`, v: `%4,50 (45.000 PPM) → %1,30` },
+          { k: `Ortalama & Std. Sapma (Öncesi)`, v: `μ = 181,4 g · σ = 2,48 g` },
+          { k: `Yeterlilik (Öncesi → Sonrası)`, v: `Cp 0,67→1,45 · Cpk 0,48→1,42` },
+          { k: `Yatırım Maliyeti (Adım 4)`, v: `6.500 € (Loadcell LED Hazne)` }
+        ],
+        chartTitle: `Operatör Ortalama Gramaj Sapması & Yeterlilik`,
+        chartUnit: `HEDEF: 180 g`,
+        chartDesc: `Baz durumda göz kararı porsiyonlama yapan 3 operatörün ortalama net sandviç gramajları:`,
+        bars: [
+          { name: `Operatör 1 (Dengeli)`, val: `179,8 g`, pct: 72, cls: `` },
+          { name: `Operatör 2 (Giveaway / Fazla İsraf)`, val: `184,2 g`, pct: 95, cls: `is-warn` },
+          { name: `Operatör 3 (Eksik Dolum / NOK Riski)`, val: `175,4 g`, pct: 48, cls: `is-error` }
+        ]
+      },
+      st4: {
+        id: 'st4',
+        stepLabel: `ADIM 5–8 · TARTIM & REWORK DÖNGÜSÜ`,
+        title: `Checkweigher Tartım ve Rework Ayrımı`,
+        type: `warning`,
+        rateBadge: `%4,5 Ayrım · %GRR %71,40`,
+        rateClass: `badge-warning`,
+        rateBadgeImproved: `%1,3 Ayrım · %GRR %8,40`,
+        rateClassImproved: `badge-positive`,
+        process: `Adım 5 Checkweigher her sandviçi %100 sürekli Loadcell tartımdan geçirir (CTQ 1: 180 g ± 5 g). Sınır dışı (NOK) ürünler pnömatik kol ile Adım 6–8 Rework Masasına ayrılır; masaüstü terazide düzeltilip tekrar ana hatta beslenir.`,
+        bottleneck: `Baz durumda üretimin %4,5’i (45.000 PPM) Rework döngüsüne saparak hat verimliliğini düşürür. Ayrıca Rework masasında yapılan Ölçüm Sistemi Analizi (MSA Gauge R&R) sonucu %71,40 çıkmıştır (AIAG kriteri >%30 Red — Kabul Edilemez). Varyasyonun %66,23’ü operatör farkından (Reproducibility) kaynaklanır.`,
+        improve: `Adım 4 Poka-Yoke haznesi rework yükünü %71 azaltırken, dijital ölçüm ve standart rework talimatları ile ölçüm %GRR değeri %71,40’tan %8,40’a (<%10 Kabul Edilir) indirilmiştir.`,
+        specs: [
+          { k: `CTQ 1 Tolerans Aralığı`, v: `175 g (LSL) – 185 g (USL)` },
+          { k: `Tartım Kapsamı & Kayıt`, v: `%100 Hat İçi · PLC Log / Minitab` },
+          { k: `Total Gage R&R (Öncesi)`, v: `%71,40 (AIAG: Kabul Edilemez)` },
+          { k: `Ölçüm %GRR (İyileştirme Sonrası)`, v: `%8,40 (<%10 Kabul Edilir)` }
+        ],
+        chartTitle: `MSA Gauge R&R (ANOVA) Varyasyon Bileşenleri`,
+        chartUnit: `% STUDY VAR`,
+        chartDesc: `Adım 6–8 Rework ölçüm sistemindeki toplam %71,40 GRR hatasının kaynak dağılımı:`,
+        bars: [
+          { name: `Total Gage R&R (Toplam Ölçüm Hatası)`, val: `%71,40 (Red >%30)`, pct: 71, cls: `is-error` },
+          { name: `Reproducibility (Operatör Kaynaklı)`, val: `%66,23`, pct: 66, cls: `is-warn` },
+          { name: `Repeatability (Cihaz Tekrarlanabilirlik)`, val: `%26,68`, pct: 27, cls: `` },
+          { name: `Part-to-Part (Parçalar Arası)`, val: `%70,01`, pct: 70, cls: `` }
+        ]
+      },
+      st5: {
+        id: 'st5',
+        stepLabel: `ADIM 9 · DARBOĞAZ 2 (HATA 2)`,
+        title: `MAP Ambalajlama (Çene · N₂ Gazı · Bıçak)`,
+        type: `bottleneck`,
+        rateBadge: `%2,10 Scrap (21.000 PPM)`,
+        rateClass: `badge-error`,
+        rateBadgeImproved: `%0,65 Scrap (6.500 PPM)`,
+        rateClassImproved: `badge-positive`,
+        process: `Sandviç bariyer film içerisine alınır, raf ömrü için gıda tipi Azot (N₂) gazı basılır, ısıl çene ile paket ağızları yapıştırılır ve bıçakla kesilir.`,
+        bottleneck: `Nihai ambalaj ıskartasının (%2,10 / 21.000 PPM) ana kaynağıdır. Pareto (80/20) analizine göre ilk iki hata toplam scrap’in %83’ünü oluşturur: Çene Yapışma (%52) ve Azot Gazı/Sızıntı (%31), kalanı Bıçak Kesim (%17). Kök neden: şifresiz PLC parametreleri (operatörün çene ısısını değiştirmesi) ve bıçak vuruş sayacı olmaması.`,
+        improve: `5.500 € yatırımla Şifreli PID Reçete Kilidi (2² DOE optimumu: 140°C ± 1°C çene ısısı ve 2,4 bar N₂ akışı) + 50.000 kesimlik bıçak bakım sayacı devreye alınmıştır. Scrap %2,10 → %0,65’e (%69 azalma) iner.`,
+        specs: [
+          { k: `Toplam Scrap (Baz → Sonrası)`, v: `%2,10 (21.000 PPM) → %0,65` },
+          { k: `Regresyon Doğrulaması`, v: `R² = %94,6 · p < 0,001` },
+          { k: `2² DOE Optimum Ayarı`, v: `140°C ± 1°C · 2,4 bar (%0,45 sızıntı)` },
+          { k: `Yatırım Maliyeti (Adım 9)`, v: `5.500 € (PLC Kilidi & Sayaç)` }
+        ],
+        chartTitle: `MAP Ambalaj Scrap Pareto Analizi (80/20)`,
+        chartUnit: `TOPLAM: 21.000 PPM`,
+        chartDesc: `İlk iki hata türü toplam ambalaj ıskartasının %83'ünü oluşturmaktadır:`,
+        bars: [
+          { name: `1. Çene Yapışma Hatası`, val: `%52 (10.920 PPM)`, pct: 52, cls: `is-error` },
+          { name: `2. Azot Gazı / Sızıntı`, val: `%31 (6.510 PPM)`, pct: 31, cls: `is-warn` },
+          { name: `3. Bıçak Kesim Hatası`, val: `%17 (3.570 PPM)`, pct: 17, cls: `` }
+        ]
+      },
+      st6: {
+        id: 'st6',
+        stepLabel: `ADIM 10–11 · İZLENEBİLİRLİK & NİHAİ KAPI`,
+        title: `Lazer SKT Kodlama ve Nihai Kalite Kontrol`,
+        type: `warning`,
+        rateBadge: `3,53 σ → 3,98 σ`,
+        rateClass: `badge-warning`,
+        rateBadgeImproved: `3,98 σ · +31.200 € / yıl`,
+        rateClassImproved: `badge-positive`,
+        process: `Adım 10’da lazer yazıcı ambalaj üzerine yüksek kontrastlı Son Kullanma Tarihi (SKT) işler. Adım 11’de kalite kontrol vardiyada 30 numune ile sızdırmazlık ve kalıntı O₂ kontrolü yapar; hatalı MAP paketler Iskarta/Scrap kutusuna ayrılır.`,
+        bottleneck: `Baz durumda sızdırmazlık kontrolü subjektif “el ile sıkma testi” ile yapıldığı için ölçüm güvenilirliği düşüktür (%GRR %71,40). Hat nihai scrap bazlı 3,53 σ seviyesinde çalışmakta ve yıllık 31.200 € mali kayba yol açmaktadır.`,
+        improve: `4.500 € yatırımla Dijital O₂ / Vakum Analizörü devreye alınarak %GRR %8,40’a düşürülmüş; tüm iyileştirmelerle Sigma 3,98 σ’ya, yıllık +31.200 € kazanca (ROI ~6,3 ay, B/C = 1,89) ulaşılmıştır.`,
+        specs: [
+          { k: `CTQ 2 (MAP Sızdırmazlık)`, v: `Geçer & Kalıntı O₂ < %1,5` },
+          { k: `CTQ 3 (Lazer SKT)`, v: `Kontrast > %85 & Çapaksız Kesim` },
+          { k: `Kontrol Sıklığı`, v: `Vardiyada 30 Numune` },
+          { k: `Proje Toplam ROI`, v: `16.500 € Yatırım · ~6,3 Ay (B/C 1,89)` }
+        ],
+        chartTitle: `Proje KPI Gerçekleşmeleri (Öncesi vs. Sonrası)`,
+        chartUnit: `DMAIC KONTROL`,
+        chartDesc: `Tüm hat iyileştirmelerinin nihai kalite ve finansal hedeflere etkisi:`,
+        bars: [
+          { name: `Ambalaj Scrap (%2,10 → %0,65)`, val: `%69 Azalma`, pct: 69, cls: `is-ok` },
+          { name: `Gramaj Rework (%4,50 → %1,30)`, val: `%71 Azalma`, pct: 71, cls: `is-ok` },
+          { name: `Ölçüm %GRR (%71,40 → %8,40)`, val: `%88 İyileşme`, pct: 88, cls: `is-ok` }
+        ]
+      }
+    };
+
+    const SCENARIO_CONFIG = {
+      baseline: {
+        reworkProb: 0.045,
+        scrapProb: 0.021,
+        reworkBadge: `Baz: %4,50`,
+        reworkSub: `45.000 PPM · Göz kararı dolum kaynaklı`,
+        scrapBadge: `Baz: %2,10`,
+        scrapSub: `21.000 PPM · Çene (%52) + N₂ (%31) + Bıçak (%17)`,
+        sigmaVal: `3,53 σ`,
+        costBadge: `-31.200 € / yıl`,
+        costBadgeCls: `badge-error`,
+        sigmaSub: `Ölçüm %GRR: %71,40 (AIAG Red) · Cpk: 0,48`,
+        scrapPpmText: `21.000 PPM`
+      },
+      improved: {
+        reworkProb: 0.013,
+        scrapProb: 0.0065,
+        reworkBadge: `Sonrası: %1,30`,
+        reworkSub: `13.000 PPM (%71 ↓) · Poka-Yoke LED Hazne`,
+        scrapBadge: `Sonrası: %0,65`,
+        scrapSub: `6.500 PPM (%69 ↓) · PLC 140°C / 2,4 bar Kilidi`,
+        sigmaVal: `3,98 σ`,
+        costBadge: `+31.200 € Tasarruf`,
+        costBadgeCls: `badge-positive`,
+        sigmaSub: `Ölçüm %GRR: %8,40 (Kabul) · Cpk: 1,42 · B/C: 1,89`,
+        scrapPpmText: `6.500 PPM`
+      }
+    };
+
+    // =========================================================================
+    // 2. SİMÜLASYON DURUMU VE FİZİK MOTORU
+    // =========================================================================
+    const simState = {
+      playing: true,
+      speed: 1.0,
+      scenarioMode: 'baseline',
+      selectedStationId: 'st1',
+      hoveredStationId: null,
+      beltOffset: 0,
+      spawnTimer: 0,
+      nextId: 1001,
+      queuedDefect: null, // 'rework' | 'scrap' | null
+      stats: {
+        entered: 0,
+        ok: 0,
+        rework: 0,
+        scrap: 0
+      },
+      items: [],
+      logs: [],
+      fx: {
+        sauceFlash: 0,
+        cwFlash: 0,
+        cwText: `180,0 g`,
+        cwStatus: `BEKLİYOR · OK`,
+        cwOk: true,
+        diverterOpen: 0,
+        mapJawPress: 0,
+        laserFlash: 0,
+        scrapGateOpen: 0
+      }
+    };
+
+    let animFrameId = null;
+    let lastTimestamp = 0;
+
+    // SVG Namespace helper
+    const SVG_NS = `http://www.w3.org/2000/svg`;
+
+    function getProbabilityRoll(type) {
+      const cfg = SCENARIO_CONFIG[simState.scenarioMode];
+      if (type === 'rework') {
+        if (simState.queuedDefect === 'rework') {
+          simState.queuedDefect = null;
+          return true;
+        }
+        return Math.random() < cfg.reworkProb;
+      }
+      if (type === 'scrap') {
+        if (simState.queuedDefect === 'scrap') {
+          simState.queuedDefect = null;
+          return true;
+        }
+        return Math.random() < cfg.scrapProb;
+      }
+      return false;
+    }
+
+    function pickScrapReason() {
+      const r = Math.random();
+      if (r < 0.52) return `Çene Hatası (%52)`;
+      if (r < 0.83) return `N₂ Sızıntı (%31)`;
+      return `Bıçak Kesim (%17)`;
+    }
+
+    function createSandwich(startX) {
+      const id = simState.nextId++;
+      simState.stats.entered++;
+
+      // Determine defects up front or dynamically at stations
+      const isRework = getProbabilityRoll('rework');
+      const isScrap = !isRework ? getProbabilityRoll('scrap') : (Math.random() < SCENARIO_CONFIG[simState.scenarioMode].scrapProb);
+
+      let weight = 180.0;
+      if (isRework) {
+        // Either underweight (~173g) or giveaway overweight (~187g)
+        weight = Math.random() < 0.55 ? (171.8 + Math.random() * 2.7) : (185.5 + Math.random() * 2.6);
+      } else {
+        const sigma = simState.scenarioMode === 'baseline' ? 1.85 : 0.95;
+        const jitter = (Math.random() + Math.random() + Math.random() - 1.5) * sigma;
+        weight = Math.max(175.4, Math.min(184.6, 180.0 + jitter));
+      }
+
+      const item = {
+        id: id,
+        x: startX,
+        y: 174,
+        phase: 'main', // main | to_rework | rework_pause | from_rework | to_scrap
+        reworkWait: 0,
+        hasSauce: startX > 268,
+        hasFilling: startX > 432,
+        weighed: startX > 604,
+        reworked: false,
+        hasMap: startX > 803,
+        hasSkt: startX > 928,
+        isRework: isRework && startX < 600,
+        isScrap: isScrap && startX < 800,
+        scrapReason: isScrap ? pickScrapReason() : ``,
+        weight: Number(weight.toFixed(1)),
+        el: null
+      };
+
+      item.el = buildSandwichSvgElement(item);
+      const layer = document.getElementById(`sandwiches-layer`);
+      if (layer) layer.appendChild(item.el);
+      simState.items.push(item);
+    }
+
+    function buildSandwichSvgElement(item) {
+      const g = document.createElementNS(SVG_NS, `g`);
+      g.setAttribute(`transform`, `translate(${item.x}, ${item.y})`);
+
+      // Bottom bread
+      const bottomBread = document.createElementNS(SVG_NS, `rect`);
+      bottomBread.setAttribute(`x`, `-17`);
+      bottomBread.setAttribute(`y`, `8`);
+      bottomBread.setAttribute(`width`, `34`);
+      bottomBread.setAttribute(`height`, `7`);
+      bottomBread.setAttribute(`fill`, `#f0d8a8`);
+      bottomBread.setAttribute(`stroke`, `#b87a3d`);
+      bottomBread.setAttribute(`stroke-width`, `1.4`);
+      g.appendChild(bottomBread);
+
+      // Sauce layer (hidden initially)
+      const sauce = document.createElementNS(SVG_NS, `rect`);
+      sauce.setAttribute(`class`, `sw-sauce`);
+      sauce.setAttribute(`x`, `-14`);
+      sauce.setAttribute(`y`, `5`);
+      sauce.setAttribute(`width`, `28`);
+      sauce.setAttribute(`height`, `3`);
+      sauce.setAttribute(`fill`, `#d99b26`);
+      sauce.setAttribute(`opacity`, item.hasSauce ? `1` : `0`);
+      g.appendChild(sauce);
+
+      // Filling layers (deli + cheese)
+      const deli = document.createElementNS(SVG_NS, `rect`);
+      deli.setAttribute(`class`, `sw-filling`);
+      deli.setAttribute(`x`, `-15`);
+      deli.setAttribute(`y`, `1`);
+      deli.setAttribute(`width`, `30`);
+      deli.setAttribute(`height`, `4`);
+      deli.setAttribute(`fill`, `#c94a5a`);
+      deli.setAttribute(`opacity`, item.hasFilling ? `1` : `0`);
+      g.appendChild(deli);
+
+      const cheese = document.createElementNS(SVG_NS, `rect`);
+      cheese.setAttribute(`class`, `sw-cheese`);
+      cheese.setAttribute(`x`, `-13`);
+      cheese.setAttribute(`y`, `-2`);
+      cheese.setAttribute(`width`, `26`);
+      cheese.setAttribute(`height`, `3`);
+      cheese.setAttribute(`fill`, `#e6b830`);
+      cheese.setAttribute(`opacity`, item.hasFilling ? `1` : `0`);
+      g.appendChild(cheese);
+
+      // Top bread
+      const topBread = document.createElementNS(SVG_NS, `rect`);
+      topBread.setAttribute(`class`, `sw-top-bread`);
+      topBread.setAttribute(`x`, `-17`);
+      topBread.setAttribute(`y`, item.hasFilling ? `-9` : `-11`);
+      topBread.setAttribute(`width`, `34`);
+      topBread.setAttribute(`height`, `7`);
+      topBread.setAttribute(`fill`, `#f0d8a8`);
+      topBread.setAttribute(`stroke`, `#b87a3d`);
+      topBread.setAttribute(`stroke-width`, `1.4`);
+      g.appendChild(topBread);
+
+      // MAP Film Wrap
+      const film = document.createElementNS(SVG_NS, `rect`);
+      film.setAttribute(`class`, `sw-film`);
+      film.setAttribute(`x`, `-21`);
+      film.setAttribute(`y`, `-13`);
+      film.setAttribute(`width`, `42`);
+      film.setAttribute(`height`, `31`);
+      film.setAttribute(`fill`, `rgb(15 98 254 / 0.12)`);
+      film.setAttribute(`stroke`, `#0f62fe`);
+      film.setAttribute(`stroke-width`, `1.5`);
+      film.setAttribute(`opacity`, item.hasMap ? `1` : `0`);
+      g.appendChild(film);
+
+      // SKT Stamp
+      const skt = document.createElementNS(SVG_NS, `text`);
+      skt.setAttribute(`class`, `sw-skt`);
+      skt.setAttribute(`x`, `0`);
+      skt.setAttribute(`y`, `-2`);
+      skt.setAttribute(`text-anchor`, `middle`);
+      skt.setAttribute(`font-family`, `'IBM Plex Mono', monospace`);
+      skt.setAttribute(`font-size`, `7.5`);
+      skt.setAttribute(`font-weight`, `600`);
+      skt.setAttribute(`fill`, `#161616`);
+      skt.textContent = `SKT`;
+      skt.setAttribute(`opacity`, item.hasSkt ? `1` : `0`);
+      g.appendChild(skt);
+
+      // Floating Tag (Weight or Defect)
+      const tagBg = document.createElementNS(SVG_NS, `rect`);
+      tagBg.setAttribute(`class`, `sw-tag-bg`);
+      tagBg.setAttribute(`x`, `-22`);
+      tagBg.setAttribute(`y`, `-27`);
+      tagBg.setAttribute(`width`, `44`);
+      tagBg.setAttribute(`height`, `12`);
+      tagBg.setAttribute(`fill`, `#ffffff`);
+      tagBg.setAttribute(`stroke`, `#e0e0e0`);
+      tagBg.setAttribute(`stroke-width`, `1`);
+      tagBg.setAttribute(`opacity`, item.hasFilling ? `1` : `0`);
+      g.appendChild(tagBg);
+
+      const tagTxt = document.createElementNS(SVG_NS, `text`);
+      tagTxt.setAttribute(`class`, `sw-tag-txt`);
+      tagTxt.setAttribute(`x`, `0`);
+      tagTxt.setAttribute(`y`, `-18.5`);
+      tagTxt.setAttribute(`text-anchor`, `middle`);
+      tagTxt.setAttribute(`font-family`, `'IBM Plex Mono', monospace`);
+      tagTxt.setAttribute(`font-size`, `8`);
+      tagTxt.setAttribute(`fill`, `#161616`);
+      tagTxt.textContent = `${item.weight.toFixed(1)}g`;
+      tagTxt.setAttribute(`opacity`, item.hasFilling ? `1` : `0`);
+      g.appendChild(tagTxt);
+
+      return g;
+    }
+
+    function updateSandwichVisuals(item) {
+      if (!item.el) return;
+      item.el.setAttribute(`transform`, `translate(${item.x.toFixed(1)}, ${item.y.toFixed(1)})`);
+
+      const sauce = item.el.querySelector(`.sw-sauce`);
+      const filling = item.el.querySelector(`.sw-filling`);
+      const cheese = item.el.querySelector(`.sw-cheese`);
+      const topBread = item.el.querySelector(`.sw-top-bread`);
+      const film = item.el.querySelector(`.sw-film`);
+      const skt = item.el.querySelector(`.sw-skt`);
+      const tagBg = item.el.querySelector(`.sw-tag-bg`);
+      const tagTxt = item.el.querySelector(`.sw-tag-txt`);
+
+      if (sauce) sauce.setAttribute(`opacity`, item.hasSauce ? `1` : `0`);
+      if (filling) filling.setAttribute(`opacity`, item.hasFilling ? `1` : `0`);
+      if (cheese) cheese.setAttribute(`opacity`, item.hasFilling ? `1` : `0`);
+      if (topBread) topBread.setAttribute(`y`, item.hasFilling ? `-9` : `-11`);
+
+      if (film) {
+        film.setAttribute(`opacity`, item.hasMap ? `1` : `0`);
+        if (item.hasMap && item.isScrap) {
+          film.setAttribute(`stroke`, `#da1e28`);
+          film.setAttribute(`fill`, `#fff1f1`);
+        } else if (item.hasMap) {
+          film.setAttribute(`stroke`, `#0f62fe`);
+          film.setAttribute(`fill`, `rgb(15 98 254 / 0.12)`);
+        }
+      }
+
+      if (skt) skt.setAttribute(`opacity`, item.hasSkt ? `1` : `0`);
+
+      if (tagBg && tagTxt) {
+        const showTag = item.hasFilling;
+        tagBg.setAttribute(`opacity`, showTag ? `1` : `0`);
+        tagTxt.setAttribute(`opacity`, showTag ? `1` : `0`);
+
+        if (item.hasMap && item.isScrap) {
+          tagBg.setAttribute(`fill`, `#da1e28`);
+          tagBg.setAttribute(`stroke`, `#da1e28`);
+          tagTxt.setAttribute(`fill`, `#ffffff`);
+          tagTxt.textContent = `SCRAP`;
+        } else if (item.phase === 'to_rework' || item.phase === 'rework_pause') {
+          tagBg.setAttribute(`fill`, `#fcf4d6`);
+          tagBg.setAttribute(`stroke`, `#8e6a00`);
+          tagTxt.setAttribute(`fill`, `#161616`);
+          tagTxt.textContent = item.phase === 'rework_pause' ? `DÜZELT` : `${item.weight.toFixed(1)}g`;
+        } else if (item.reworked) {
+          tagBg.setAttribute(`fill`, `#defbe6`);
+          tagBg.setAttribute(`stroke`, `#198038`);
+          tagTxt.setAttribute(`fill`, `#198038`);
+          tagTxt.textContent = `180.0g`;
+        } else {
+          tagBg.setAttribute(`fill`, `#ffffff`);
+          tagBg.setAttribute(`stroke`, item.weighed ? `#198038` : `#e0e0e0`);
+          tagTxt.setAttribute(`fill`, `#161616`);
+          tagTxt.textContent = `${item.weight.toFixed(1)}g`;
+        }
+      }
+    }
+
+    function pushLog(id, weightStr, statusText, badgeCls) {
+      simState.logs.unshift({
+        id: `#${id}`,
+        weight: weightStr,
+        status: statusText,
+        cls: badgeCls
+      });
+      if (simState.logs.length > 5) simState.logs.pop();
+      renderLogs();
+    }
+
+    function advanceSimulation(dt) {
+      const beltSpeed = 78 * simState.speed; // px/sec
+      simState.beltOffset = (simState.beltOffset + beltSpeed * dt) % 28;
+
+      const beltEl = document.getElementById(`moving-belt`);
+      if (beltEl) {
+        beltEl.setAttribute(`fill`, `url(#belt-pattern)`);
+        const pat = document.getElementById(`belt-pattern`);
+        if (pat) pat.setAttribute(`patternTransform`, `translate(${simState.beltOffset.toFixed(1)}, 0)`);
+      }
+
+      // Decay station visual FX
+      simState.fx.sauceFlash = Math.max(0, simState.fx.sauceFlash - dt * 2.5);
+      simState.fx.cwFlash = Math.max(0, simState.fx.cwFlash - dt * 1.4);
+      simState.fx.diverterOpen = Math.max(0, simState.fx.diverterOpen - dt * 2.0);
+      simState.fx.mapJawPress = Math.max(0, simState.fx.mapJawPress - dt * 3.0);
+      simState.fx.laserFlash = Math.max(0, simState.fx.laserFlash - dt * 3.5);
+      simState.fx.scrapGateOpen = Math.max(0, simState.fx.scrapGateOpen - dt * 2.0);
+
+      // Spawn new bread every ~2.1s (scaled by speed)
+      simState.spawnTimer += dt * simState.speed;
+      if (simState.spawnTimer >= 2.05) {
+        simState.spawnTimer = 0;
+        createSandwich(92);
+      }
+
+      const toRemove = [];
+
+      for (let i = 0; i < simState.items.length; i++) {
+        const item = simState.items[i];
+
+        if (item.phase === 'main') {
+          item.x += beltSpeed * dt;
+
+          // Station 2: Sauce Dosing at x=268
+          if (!item.hasSauce && item.x >= 268) {
+            item.hasSauce = true;
+            simState.fx.sauceFlash = 1.0;
+          }
+
+          // Station 3: Manual Filling at x=432
+          if (!item.hasFilling && item.x >= 432) {
+            item.hasFilling = true;
+          }
+
+          // Station 4: Checkweigher reading at x=604
+          if (!item.weighed && item.x >= 604) {
+            item.weighed = true;
+            simState.fx.cwFlash = 1.0;
+            simState.fx.cwText = `${item.weight.toFixed(1)} g`;
+            if (item.isRework) {
+              simState.fx.cwOk = false;
+              simState.fx.cwStatus = `NOK · REWORK!`;
+              simState.stats.rework++;
+              pushLog(item.id, `${item.weight.toFixed(1)} g`, `NOK → Rework`, `badge-warning`);
+            } else {
+              simState.fx.cwOk = true;
+              simState.fx.cwStatus = `OK · GEÇTİ`;
+            }
+          }
+
+          // Diverter branch at x=656
+          if (item.isRework && !item.reworked && item.x >= 656) {
+            item.x = 656;
+            item.phase = 'to_rework';
+            simState.fx.diverterOpen = 1.0;
+          }
+
+          // Station 5: MAP Packaging at x=803
+          if (!item.hasMap && item.x >= 803) {
+            item.hasMap = true;
+            simState.fx.mapJawPress = 1.0;
+            if (item.isScrap) {
+              pushLog(item.id, `${item.weight.toFixed(1)} g`, item.scrapReason, `badge-error`);
+            }
+          }
+
+          // Station 6: Laser SKT at x=928
+          if (!item.hasSkt && item.x >= 928) {
+            item.hasSkt = true;
+            simState.fx.laserFlash = 1.0;
+          }
+
+          // Final QC Reject Gate at x=996
+          if (item.isScrap && item.x >= 996) {
+            item.x = 996;
+            item.phase = 'to_scrap';
+            simState.fx.scrapGateOpen = 1.0;
+          }
+
+          // Exit OK into bin at x=1066
+          if (!item.isScrap && item.x >= 1066) {
+            simState.stats.ok++;
+            if (!item.reworked) {
+              pushLog(item.id, `${item.weight.toFixed(1)} g`, `Sevkiyat OK`, `badge-positive`);
+            }
+            toRemove.push(i);
+          }
+        } else if (item.phase === 'to_rework') {
+          if (item.y < 322) {
+            item.y = Math.min(322, item.y + beltSpeed * 1.15 * dt);
+          } else {
+            item.x -= beltSpeed * 1.1 * dt;
+            if (item.x <= 599) {
+              item.x = 599;
+              item.phase = 'rework_pause';
+              item.reworkWait = 0.85;
+            }
+          }
+        } else if (item.phase === 'rework_pause') {
+          item.reworkWait -= dt * simState.speed;
+          if (item.reworkWait <= 0) {
+            item.weight = 180.0;
+            item.reworked = true;
+            item.isRework = false;
+            item.phase = 'from_rework';
+            pushLog(item.id, `180,0 g`, `Rework Düzeltildi`, `badge-neutral`);
+          }
+        } else if (item.phase === 'from_rework') {
+          if (item.x < 692) {
+            item.x = Math.min(692, item.x + beltSpeed * 1.15 * dt);
+          } else {
+            item.y = Math.max(174, item.y - beltSpeed * 1.15 * dt);
+            if (item.y <= 174) {
+              item.y = 174;
+              item.phase = 'main';
+            }
+          }
+        } else if (item.phase === 'to_scrap') {
+          item.y += beltSpeed * 1.25 * dt;
+          if (item.y >= 312) {
+            simState.stats.scrap++;
+            toRemove.push(i);
+          }
+        }
+
+        updateSandwichVisuals(item);
+      }
+
+      // Remove completed items in reverse index order
+      for (let j = toRemove.length - 1; j >= 0; j--) {
+        const idx = toRemove[j];
+        const rem = simState.items[idx];
+        if (rem && rem.el && rem.el.parentNode) {
+          rem.el.parentNode.removeChild(rem.el);
+        }
+        simState.items.splice(idx, 1);
+      }
+
+      renderMachineFx();
+      renderLiveCounters();
+    }
+
+    function renderMachineFx() {
+      // Sauce beam & stream
+      const beam = document.getElementById(`sauce-sensor-beam`);
+      const led = document.getElementById(`sauce-sensor-led`);
+      const stream = document.getElementById(`sauce-stream`);
+      if (beam) beam.setAttribute(`opacity`, (0.25 + simState.fx.sauceFlash * 0.75).toFixed(2));
+      if (led) led.setAttribute(`fill`, simState.fx.sauceFlash > 0.15 ? `#0f62fe` : `#8d8d8d`);
+      if (stream) stream.setAttribute(`opacity`, simState.fx.sauceFlash > 0.2 ? `1` : `0`);
+
+      // Checkweigher display
+      const cwW = document.getElementById(`cw-screen-weight`);
+      const cwS = document.getElementById(`cw-screen-status`);
+      if (cwW) cwW.textContent = simState.fx.cwText;
+      if (cwS) {
+        cwS.textContent = simState.fx.cwStatus;
+        cwS.setAttribute(`fill`, simState.fx.cwOk ? `#defbe6` : `#fcf4d6`);
+      }
+
+      // Diverter arm rotation
+      const divArm = document.getElementById(`diverter-arm`);
+      if (divArm) {
+        const angle = simState.fx.diverterOpen > 0.1 ? 42 : 0;
+        divArm.setAttribute(`transform`, `rotate(${angle} 656 194)`);
+      }
+
+      // MAP jaw press & N2 puff
+      const jaw = document.getElementById(`map-jaw-group`);
+      const puff1 = document.getElementById(`n2-puff-1`);
+      const puff2 = document.getElementById(`n2-puff-2`);
+      if (jaw) {
+        const dy = simState.fx.mapJawPress * 18;
+        jaw.setAttribute(`transform`, `translate(0, ${dy.toFixed(1)})`);
+      }
+      if (puff1) puff1.setAttribute(`opacity`, (simState.fx.mapJawPress * 0.6).toFixed(2));
+      if (puff2) puff2.setAttribute(`opacity`, (simState.fx.mapJawPress * 0.35).toFixed(2));
+
+      // Laser beam
+      const laser = document.getElementById(`laser-beam`);
+      if (laser) laser.setAttribute(`opacity`, simState.fx.laserFlash > 0.1 ? `1` : `0`);
+
+      // Scrap gate rotation
+      const scrapArm = document.getElementById(`scrap-gate-arm`);
+      if (scrapArm) {
+        const sAngle = simState.fx.scrapGateOpen > 0.1 ? 48 : 0;
+        scrapArm.setAttribute(`transform`, `rotate(${sAngle} 996 194)`);
+      }
+    }
+
+    function renderLiveCounters() {
+      const totalOkEl = document.getElementById(`kpi-total-ok`);
+      const reworkEl = document.getElementById(`kpi-rework-count`);
+      const scrapEl = document.getElementById(`kpi-scrap-count`);
+      const svgOk = document.getElementById(`svg-ok-counter`);
+      const svgRework = document.getElementById(`svg-rework-counter`);
+      const svgScrap = document.getElementById(`svg-scrap-counter`);
+
+      if (totalOkEl) totalOkEl.textContent = `${simState.stats.entered} / ${simState.stats.ok}`;
+      if (reworkEl) reworkEl.textContent = `${simState.stats.rework}`;
+      if (scrapEl) scrapEl.textContent = `${simState.stats.scrap}`;
+      if (svgOk) svgOk.textContent = `${simState.stats.ok}`;
+      if (svgRework) svgRework.textContent = `Düzeltilen: ${simState.stats.rework} adet`;
+      if (svgScrap) svgScrap.textContent = `${simState.stats.scrap} paket`;
+    }
+
+    function renderLogs() {
+      const tbody = document.getElementById(`event-log-body`);
+      if (!tbody) return;
+      if (simState.logs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" style="color:#525252;">Hat üzerinde ürün akışı bekleniyor…</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = simState.logs.map(l => `
+        <tr>
+          <td>${l.id}</td>
+          <td>${l.weight}</td>
+          <td><span class="status-dot-tag ${l.cls}">${l.status}</span></td>
+        </tr>
+      `).join(``);
+    }
+
+    function loop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = timestamp;
+
+      if (simState.playing) {
+        advanceSimulation(dt);
+      }
+      animFrameId = requestAnimationFrame(loop);
+    }
+
+    // =========================================================================
+    // 3. KULLANICI ETKİLEŞİMİ (OYNAT/DURDUR, SENARYO, İSTASYON İNCELEME)
+    // =========================================================================
+    function togglePlayPause() {
+      simState.playing = !simState.playing;
+      updatePlayPauseUi();
+    }
+
+    function updatePlayPauseUi() {
+      const btn = document.getElementById(`btn-play-pause`);
+      const txt = document.getElementById(`text-play-pause`);
+      const icon = document.getElementById(`icon-play-pause`);
+      const badge = document.getElementById(`kpi-state-badge`);
+
+      if (btn && txt && icon) {
+        if (simState.playing) {
+          btn.classList.remove(`is-paused`);
+          txt.textContent = `Durdur`;
+          icon.innerHTML = `<rect x="3" y="2" width="3.5" height="12" fill="currentColor"></rect><rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"></rect>`;
+        } else {
+          btn.classList.add(`is-paused`);
+          txt.textContent = `Oynat`;
+          icon.innerHTML = `<polygon points="3,2 14,8 3,14" fill="currentColor"></polygon>`;
+        }
+      }
+      if (badge) {
+        badge.textContent = simState.playing ? `ÇALIŞIYOR` : `DURAKLATILDI`;
+        badge.className = `kpi-badge ${simState.playing ? 'badge-neutral' : 'badge-warning'}`;
+      }
+    }
+
+    function stepSimulation() {
+      if (simState.playing) {
+        simState.playing = false;
+        updatePlayPauseUi();
+      }
+      advanceSimulation(0.28);
+    }
+
+    function resetSimulation() {
+      const layer = document.getElementById(`sandwiches-layer`);
+      if (layer) layer.innerHTML = ``;
+      simState.items = [];
+      simState.logs = [];
+      simState.stats = { entered: 0, ok: 0, rework: 0, scrap: 0 };
+      simState.nextId = 1001;
+      simState.spawnTimer = 0;
+      simState.queuedDefect = null;
+      seedInitialItems();
+      renderLogs();
+      renderLiveCounters();
+    }
+
+    function setSpeed(val) {
+      const parsed = parseFloat(val);
+      if (!isNaN(parsed)) {
+        simState.speed = parsed;
+        persistState();
+      }
+    }
+
+    function queueTestDefect(type) {
+      simState.queuedDefect = type;
+      if (!simState.playing) {
+        simState.playing = true;
+        updatePlayPauseUi();
+      }
+      // Spawn immediately if the entry area is clear so presenter sees it right away
+      const hasRecent = simState.items.some(it => it.x < 170);
+      if (!hasRecent) {
+        createSandwich(92);
+        simState.spawnTimer = 0;
+      }
+    }
+
+    function setScenarioMode(mode) {
+      if (mode !== 'baseline' && mode !== 'improved') return;
+      simState.scenarioMode = mode;
+
+      const btnBase = document.getElementById(`btn-mode-baseline`);
+      const btnImp = document.getElementById(`btn-mode-improved`);
+      if (btnBase) btnBase.classList.toggle(`is-active`, mode === 'baseline');
+      if (btnImp) btnImp.classList.toggle(`is-active`, mode === 'improved');
+
+      const cfg = SCENARIO_CONFIG[mode];
+      const rwBadge = document.getElementById(`kpi-rework-rate`);
+      const rwSub = document.getElementById(`kpi-rework-sub`);
+      const scBadge = document.getElementById(`kpi-scrap-rate`);
+      const scSub = document.getElementById(`kpi-scrap-sub`);
+      const sigVal = document.getElementById(`kpi-sigma-val`);
+      const costBadge = document.getElementById(`kpi-cost-badge`);
+      const sigSub = document.getElementById(`kpi-sigma-sub`);
+      const svgPpm = document.getElementById(`svg-scrap-ppm`);
+
+      if (rwBadge) {
+        rwBadge.textContent = cfg.reworkBadge;
+        rwBadge.className = `kpi-badge ${mode === 'baseline' ? 'badge-warning' : 'badge-positive'}`;
+      }
+      if (rwSub) rwSub.textContent = cfg.reworkSub;
+      if (scBadge) {
+        scBadge.textContent = cfg.scrapBadge;
+        scBadge.className = `kpi-badge ${mode === 'baseline' ? 'badge-error' : 'badge-positive'}`;
+      }
+      if (scSub) scSub.textContent = cfg.scrapSub;
+      if (sigVal) sigVal.textContent = cfg.sigmaVal;
+      if (costBadge) {
+        costBadge.textContent = cfg.costBadge;
+        costBadge.className = `kpi-badge ${cfg.costBadgeCls}`;
+      }
+      if (sigSub) sigSub.textContent = cfg.sigmaSub;
+      if (svgPpm) svgPpm.textContent = cfg.scrapPpmText;
+
+      // Update SVG station visual indicators for Baseline vs Improved
+      updateSvgModeBadges(mode);
+      renderInspector(simState.hoveredStationId || simState.selectedStationId, !simState.hoveredStationId);
+      persistState();
+    }
+
+    function updateSvgModeBadges(mode) {
+      const isImp = mode === 'improved';
+
+      const st3 = document.getElementById(`svg-st3`);
+      const st3Kicker = document.getElementById(`st3-kicker`);
+      const st3Sub = document.getElementById(`st3-sub-rate`);
+      const pokaLed = document.getElementById(`st3-poka-led`);
+      const pokaTxt = document.getElementById(`st3-poka-txt`);
+      const tabFlag3 = document.getElementById(`tab-flag-st3`);
+
+      if (st3) {
+        st3.classList.toggle(`is-bottleneck`, !isImp);
+        st3.classList.toggle(`is-improved`, isImp);
+      }
+      if (st3Kicker) {
+        st3Kicker.textContent = isImp ? `ADIM 4 · POKA-YOKE LED` : `ADIM 4 · DARBOĞAZ 1`;
+        st3Kicker.setAttribute(`fill`, isImp ? `#198038` : `#da1e28`);
+      }
+      if (st3Sub) {
+        st3Sub.textContent = isImp ? `%1,3 Rework · Cpk 1,42` : `%4,5 Rework · Cpk 0,48`;
+        st3Sub.setAttribute(`fill`, isImp ? `#198038` : `#da1e28`);
+      }
+      if (pokaLed) {
+        pokaLed.setAttribute(`fill`, isImp ? `#defbe6` : `#f4f4f4`);
+        pokaLed.setAttribute(`stroke`, isImp ? `#198038` : `#e0e0e0`);
+      }
+      if (pokaTxt) {
+        pokaTxt.textContent = isImp ? `LED HAZNE` : `GÖZ KARARI`;
+        pokaTxt.setAttribute(`fill`, isImp ? `#198038` : `#525252`);
+      }
+      if (tabFlag3) {
+        tabFlag3.textContent = isImp ? `Poka-Yoke · %1,3 Rework` : `Darboğaz 1 · %4,5 Rework`;
+        tabFlag3.className = `tab-flag ${isImp ? 'is-ok' : ''}`;
+      }
+
+      const st4 = document.getElementById(`svg-st4`);
+      const grrTxt = document.getElementById(`svg-rework-grr`);
+      const tabFlag4 = document.getElementById(`tab-flag-st4`);
+      if (st4) {
+        st4.classList.toggle(`is-warning-station`, !isImp);
+        st4.classList.toggle(`is-improved`, isImp);
+      }
+      if (grrTxt) grrTxt.textContent = isImp ? `Dijital Kalibrasyon (%GRR: %8,4)` : `Masaüstü Terazi (%GRR: %71,4)`;
+      if (tabFlag4) {
+        tabFlag4.textContent = isImp ? `%GRR %8,4 (Kabul)` : `%GRR %71,4 (Red)`;
+        tabFlag4.className = `tab-flag ${isImp ? 'is-ok' : 'is-warn'}`;
+      }
+
+      const st5 = document.getElementById(`svg-st5`);
+      const st5Kicker = document.getElementById(`st5-kicker`);
+      const st5Sub = document.getElementById(`st5-sub-rate`);
+      const mapTemp = document.getElementById(`map-temp-txt`);
+      const plcStatus = document.getElementById(`st5-plc-status`);
+      const tabFlag5 = document.getElementById(`tab-flag-st5`);
+
+      if (st5) {
+        st5.classList.toggle(`is-bottleneck`, !isImp);
+        st5.classList.toggle(`is-improved`, isImp);
+      }
+      if (st5Kicker) {
+        st5Kicker.textContent = isImp ? `ADIM 9 · PLC KİLİTLİ` : `ADIM 9 · DARBOĞAZ 2`;
+        st5Kicker.setAttribute(`fill`, isImp ? `#198038` : `#da1e28`);
+      }
+      if (st5Sub) {
+        st5Sub.textContent = isImp ? `%0,65 Scrap · 2,4 bar N₂` : `%2,1 Scrap · Çene / N₂ / Bıçak`;
+        st5Sub.setAttribute(`fill`, isImp ? `#198038` : `#da1e28`);
+      }
+      if (mapTemp) mapTemp.textContent = isImp ? `140°C OK` : `130°C?`;
+      if (plcStatus) {
+        plcStatus.textContent = isImp ? `Şifreli PID + 50k Sayaç` : `PLC Kilitsiz`;
+        plcStatus.setAttribute(`fill`, isImp ? `#198038` : `#525252`);
+      }
+      if (tabFlag5) {
+        tabFlag5.textContent = isImp ? `PLC Kilitli · %0,65 Scrap` : `Darboğaz 2 · %2,1 Scrap`;
+        tabFlag5.className = `tab-flag ${isImp ? 'is-ok' : ''}`;
+      }
+
+      const st6 = document.getElementById(`svg-st6`);
+      const qcMethod = document.getElementById(`st6-qc-method`);
+      const tabFlag6 = document.getElementById(`tab-flag-st6`);
+      if (st6) {
+        st6.classList.toggle(`is-normal`, !isImp);
+        st6.classList.toggle(`is-improved`, isImp);
+      }
+      if (qcMethod) qcMethod.textContent = isImp ? `Dijital O₂` : `El Testi`;
+      if (tabFlag6) {
+        tabFlag6.textContent = isImp ? `3,98 σ · +31.200 €` : `3,53 σ · Nihai Kapı`;
+        tabFlag6.className = `tab-flag ${isImp ? 'is-ok' : 'is-warn'}`;
+      }
+    }
+
+    function pinStation(stationId) {
+      if (!STATION_DATA[stationId]) return;
+      simState.selectedStationId = stationId;
+      updateActiveStationHighlights(stationId);
+      renderInspector(stationId, true);
+      persistState();
+    }
+
+    function hoverStation(stationId, svgGroupEl) {
+      if (!STATION_DATA[stationId]) return;
+      simState.hoveredStationId = stationId;
+      showPopover(stationId, svgGroupEl);
+      renderInspector(stationId, false);
+    }
+
+    function clearHoverStation() {
+      simState.hoveredStationId = null;
+      hidePopover();
+      renderInspector(simState.selectedStationId, true);
+    }
+
+    function updateActiveStationHighlights(activeId) {
+      const ids = Object.keys(STATION_DATA);
+      for (let i = 0; i < ids.length; i++) {
+        const id = ids[i];
+        const svgEl = document.getElementById(`svg-${id}`);
+        const tabEl = document.getElementById(`tab-${id}`);
+        if (svgEl) svgEl.classList.toggle(`is-selected`, id === activeId);
+        if (tabEl) {
+          tabEl.classList.toggle(`is-active`, id === activeId);
+          tabEl.setAttribute(`aria-selected`, id === activeId ? `true` : `false`);
+        }
+      }
+    }
+
+    function getStationBadge(data) {
+      const isImp = simState.scenarioMode === 'improved';
+      return {
+        text: isImp && data.rateBadgeImproved ? data.rateBadgeImproved : data.rateBadge,
+        cls: isImp && data.rateClassImproved ? data.rateClassImproved : data.rateClass
+      };
+    }
+
+    function showPopover(stationId, svgGroupEl) {
+      const pop = document.getElementById(`station-popover`);
+      const frame = document.getElementById(`conveyor-frame`);
+      const data = STATION_DATA[stationId];
+      if (!pop || !frame || !data || !svgGroupEl) return;
+
+      const badge = getStationBadge(data);
+      const isImp = simState.scenarioMode === 'improved';
+      const k = document.getElementById(`pop-kicker`);
+      const t = document.getElementById(`pop-title`);
+      const d = document.getElementById(`pop-desc`);
+      const r = document.getElementById(`pop-rate`);
+
+      if (k) k.textContent = data.stepLabel;
+      if (t) t.textContent = data.title;
+      if (d) d.textContent = data.type === 'normal' ? data.process : `${data.process} ${(isImp ? data.improve : data.bottleneck).split(/\.\s/)[0].replace(/\.$/, '')}.`;
+      if (r) {
+        r.textContent = badge.text;
+        r.className = `popover-rate ${badge.cls}`;
+      }
+
+      pop.className = `station-popover is-visible ${
+        isImp ? 'is-ok-pop' :
+        data.type === 'bottleneck' ? 'is-error-pop' :
+        data.type === 'warning' ? 'is-warn-pop' : 'is-ok-pop'
+      }`;
+
+      // Position cleanly near the hovered station card without overflowing frame
+      const anchorEl = svgGroupEl.querySelector(`.station-card-bg`) || svgGroupEl;
+      const frameRect = frame.getBoundingClientRect();
+      const targetRect = anchorEl.getBoundingClientRect();
+      let left = targetRect.left - frameRect.left;
+      const maxLeft = Math.max(16, frameRect.width - 356);
+      left = Math.max(16, Math.min(left, maxLeft));
+
+      const top = Math.max(12, targetRect.bottom - frameRect.top + 8);
+      pop.style.left = `${left}px`;
+      pop.style.top = `${Math.min(top, frameRect.height - 160)}px`;
+    }
+
+    function hidePopover() {
+      const pop = document.getElementById(`station-popover`);
+      if (pop) pop.classList.remove(`is-visible`);
+    }
+
+    function renderInspector(stationId, isPinned) {
+      const data = STATION_DATA[stationId];
+      if (!data) return;
+
+      const badge = getStationBadge(data);
+      const stepLbl = document.getElementById(`ins-step-label`);
+      const titleEl = document.getElementById(`ins-title`);
+      const pinBadge = document.getElementById(`ins-pin-badge`);
+      const procEl = document.getElementById(`ins-process`);
+      const botEl = document.getElementById(`ins-bottleneck`);
+      const botBox = document.getElementById(`ins-bottleneck-box`);
+      const specsEl = document.getElementById(`ins-specs`);
+      const impEl = document.getElementById(`ins-improve`);
+
+      const chartTitle = document.getElementById(`side-chart-title`);
+      const chartUnit = document.getElementById(`side-chart-unit`);
+      const chartDesc = document.getElementById(`side-chart-desc`);
+      const barList = document.getElementById(`side-bar-list`);
+
+      if (stepLbl) stepLbl.textContent = data.stepLabel;
+      if (titleEl) titleEl.textContent = data.title;
+      if (pinBadge) {
+        pinBadge.textContent = isPinned ? `Sabitlendi · ${badge.text}` : `Önizleme (Üzerinde) · ${badge.text}`;
+        pinBadge.className = `pin-status ${badge.cls}`;
+      }
+      if (procEl) procEl.textContent = data.process;
+      if (botEl) botEl.textContent = data.bottleneck;
+      if (botBox) {
+        botBox.className = `detail-box ${data.type === 'normal' ? '' : 'is-bottleneck-box'}`;
+      }
+      if (impEl) impEl.textContent = data.improve;
+
+      if (specsEl) {
+        specsEl.innerHTML = data.specs.map(s => `
+          <li>
+            <span class="spec-key">${s.k}</span>
+            <span class="spec-val">${s.v}</span>
+          </li>
+        `).join(``);
+      }
+
+      if (chartTitle) chartTitle.textContent = data.chartTitle;
+      if (chartUnit) chartUnit.textContent = data.chartUnit;
+      if (chartDesc) chartDesc.textContent = data.chartDesc;
+      if (barList) {
+        barList.innerHTML = data.bars.map(b => `
+          <div class="bar-row">
+            <div class="bar-meta">
+              <span class="bar-name">${b.name}</span>
+              <span class="bar-val">${b.val}</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill ${b.cls}" style="width:${b.pct}%;"></div>
+            </div>
+          </div>
+        `).join(``);
+      }
+    }
+
+    function bindStationEvents() {
+      const stationIds = Object.keys(STATION_DATA);
+      for (let i = 0; i < stationIds.length; i++) {
+        const id = stationIds[i];
+        const el = document.getElementById(`svg-${id}`);
+        if (!el) continue;
+
+        el.addEventListener(`mouseenter`, function () {
+          hoverStation(id, el);
+        });
+        el.addEventListener(`mouseleave`, function () {
+          clearHoverStation();
+        });
+        el.addEventListener(`click`, function () {
+          pinStation(id);
+        });
+        el.addEventListener(`keydown`, function (e) {
+          if (e.key === `Enter` || e.key === ` `) {
+            e.preventDefault();
+            pinStation(id);
+          }
+        });
+      }
+
+      // Keyboard Space shortcut for Play/Pause when not focused on button/select
+      document.addEventListener(`keydown`, function (e) {
+        const tag = document.activeElement ? document.activeElement.tagName : ``;
+        if (e.code === `Space` && tag !== `BUTTON` && tag !== `SELECT` && tag !== `INPUT`) {
+          const role = document.activeElement ? document.activeElement.getAttribute(`role`) : ``;
+          if (role !== `button`) {
+            e.preventDefault();
+            togglePlayPause();
+          }
+        }
+      });
+    }
+
+    function seedInitialItems() {
+      createSandwich(155);
+      createSandwich(360);
+      createSandwich(565);
+      createSandwich(760);
+      createSandwich(910);
+      for (let i = 0; i < simState.items.length; i++) {
+        updateSandwichVisuals(simState.items[i]);
+      }
+    }
+
+    // =========================================================================
+    // 4. DURUM KALICILIĞI & BAŞLATMA
+    // =========================================================================
+    const STORAGE_KEY = `hat1-sim-state`;
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          scenarioMode: simState.scenarioMode,
+          speed: simState.speed,
+          selectedStationId: simState.selectedStationId
+        }));
+      } catch (err) { /* depolama kapalıysa yok say */ }
+    }
+
+    function initApp() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const saved = raw ? JSON.parse(raw) : null;
+        {
+          if (saved) {
+            if (saved.scenarioMode === `baseline` || saved.scenarioMode === `improved`) {
+              simState.scenarioMode = saved.scenarioMode;
+            }
+            if (typeof saved.speed === `number` && saved.speed > 0) {
+              simState.speed = saved.speed;
+              const sel = document.getElementById(`speed-select`);
+              if (sel) sel.value = String(saved.speed);
+            }
+            if (saved.selectedStationId && STATION_DATA[saved.selectedStationId]) {
+              simState.selectedStationId = saved.selectedStationId;
+            }
+          }
+        }
+      } catch (err) {
+        // Ignore load errors
+      }
+
+      bindStationEvents();
+      setScenarioMode(simState.scenarioMode);
+      pinStation(simState.selectedStationId);
+      seedInitialItems();
+      renderLogs();
+      renderLiveCounters();
+      updatePlayPauseUi();
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(loop);
+
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
