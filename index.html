@@ -393,6 +393,7 @@
       line-height: 1.1;
       color: var(--on-surface);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .kpi-badge {
@@ -814,6 +815,12 @@
       font-weight: 500;
     }
 
+    .mode-sub { font-family: var(--font-label); font-size: 0.75rem; }
+    .mode-sub.is-bad { color: var(--error); }
+    .mode-sub.is-good { color: var(--positive); }
+    .subhead-title { margin: 0; font-size: var(--subhead-size); font-weight: 600; }
+    .event-table td.log-empty { color: var(--on-surface-variant); }
+
     .source-footer {
       border-top: var(--rule);
       padding-top: var(--space-md);
@@ -878,18 +885,18 @@
           <div class="mode-switch" role="group" aria-labelledby="scenario-label">
             <button type="button" class="mode-btn is-active" id="btn-mode-baseline" onclick="setScenarioMode('baseline')">
               Baz Durum (Ön Üretim)<br>
-              <span style="font-family:'IBM Plex Mono', monospace;font-size:0.75rem;color:#da1e28;">%4,5 Rework · %2,1 Scrap</span>
+              <span class="mode-sub is-bad">%4,5 Rework · %2,1 Scrap</span>
             </button>
             <button type="button" class="mode-btn" id="btn-mode-improved" onclick="setScenarioMode('improved')">
               Poka-Yoke &amp; PLC Sonrası<br>
-              <span style="font-family:'IBM Plex Mono', monospace;font-size:0.75rem;color:#198038;">%1,3 Rework · %0,65 Scrap</span>
+              <span class="mode-sub is-good">%1,3 Rework · %0,65 Scrap</span>
             </button>
           </div>
         </div>
       </div>
 
       <!-- Presentation Playback & Demo Controls -->
-      <div class="control-strip" role="region" aria-label="Simülasyon Kontrolleri">
+      <section class="control-strip" aria-label="Simülasyon Kontrolleri">
         <div class="control-group">
           <button type="button" class="btn btn-primary" id="btn-play-pause" onclick="togglePlayPause()">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" id="icon-play-pause">
@@ -932,7 +939,7 @@
             <span>+ Scrap Örneği Gönder</span>
           </button>
         </div>
-      </div>
+      </section>
     </header>
 
     <!-- Live KPI Telemetry Strip -->
@@ -1256,30 +1263,30 @@
         <!-- Station-Specific Quantitative Breakdown -->
         <div class="metric-breakdown">
           <div class="section-head">
-            <h3 class="subhead-title" style="margin:0;font-size:clamp(1rem, 0.96rem + 0.2vw, 1.125rem);font-weight:600;" id="side-chart-title">İstasyon Hata &amp; Yeterlilik Dağılımı</h3>
+            <h3 class="subhead-title" id="side-chart-title">İstasyon Hata &amp; Yeterlilik Dağılımı</h3>
             <span class="kpi-label" id="side-chart-unit">PPM / % PAY</span>
           </div>
-          <p class="kpi-sub" id="side-chart-desc" style="margin:0;"></p>
+          <p class="kpi-sub" id="side-chart-desc"></p>
           <div class="bar-list" id="side-bar-list"></div>
         </div>
 
         <!-- Live Event Log -->
         <div class="event-log-panel">
           <div class="section-head">
-            <h3 style="margin:0;font-size:clamp(1rem, 0.96rem + 0.2vw, 1.125rem);font-weight:600;">Canlı Hat Olay Kaydı</h3>
+            <h3 class="subhead-title">Canlı Hat Olay Kaydı</h3>
             <span class="kpi-label">SON 5 ÜRÜN</span>
           </div>
           <table class="event-table">
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Gramaj</th>
-                <th>Aşama / Durum</th>
+                <th scope="col">ID</th>
+                <th scope="col">Gramaj</th>
+                <th scope="col">Aşama / Durum</th>
               </tr>
             </thead>
             <tbody id="event-log-body">
               <tr>
-                <td colspan="3" style="color:#525252;">Simülasyon başlatılıyor…</td>
+                <td colspan="3" class="log-empty">Simülasyon başlatılıyor…</td>
               </tr>
             </tbody>
           </table>
@@ -2003,7 +2010,7 @@
       const tbody = document.getElementById(`event-log-body`);
       if (!tbody) return;
       if (simState.logs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="3" style="color:#525252;">Hat üzerinde ürün akışı bekleniyor…</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" class="log-empty">Hat üzerinde ürün akışı bekleniyor…</td></tr>`;
         return;
       }
       tbody.innerHTML = simState.logs.map(l => `
